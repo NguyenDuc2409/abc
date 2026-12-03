@@ -1,0 +1,9 @@
+{
+  "name": "salem-1692",
+  "version": "1.0.0",
+  "description": "Salem 1692 - trò chơi nhiều người (máy chủ relay + trang web)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}
