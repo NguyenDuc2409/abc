@@ -13,7 +13,7 @@ button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--p
 #top{position:sticky;top:0;z-index:20;background:var(--bg);padding:4px 0}
 #msg{background:#fff3c4;color:#222;border-radius:8px;padding:8px;margin:6px 0 4px;min-height:36px}
 #st{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}#st span{background:var(--pan);border:1px solid var(--bd);border-radius:12px;padding:2px 8px}
-#table{position:relative;width:min(100%,780px);aspect-ratio:1;margin:34px auto 20px;border-radius:50%;background:radial-gradient(ellipse at center,#37804f 0,#215336 65%,#163824 100%);border:10px solid #5b3a22;box-shadow:inset 0 0 70px #000a,0 8px 20px #0006}
+#table{position:relative;width:min(100%,1040px,max(640px,calc((100vh - 250px)*1.7)));aspect-ratio:1.7;margin:30px auto 20px;border-radius:50%;background:radial-gradient(ellipse at center,#37804f 0,#215336 65%,#163824 100%);border:10px solid #5b3a22;box-shadow:inset 0 0 70px #000a,0 8px 20px #0006}
 #ps{display:contents}
 #ctr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:16px;align-items:flex-start;z-index:0}
 .pl{text-align:center;font-size:11px;color:#f3e6c8;margin-top:5px;line-height:1.25}
@@ -62,8 +62,14 @@ details{background:var(--pan);border:1px solid var(--bd);border-radius:8px;paddi
 .tm{font-weight:700;padding:2px 10px;border-radius:12px;background:var(--pan);border:1px solid var(--bd)}.tm:empty{display:none}.tm.warn{background:#b3261e;color:#fff;animation:pl .5s infinite alternate}
 .lb{background:var(--pan);border:2px solid var(--gold);border-radius:12px;padding:10px;margin:8px 0}.lbh{font-size:15px}.code{font-size:20px;letter-spacing:3px;background:#0001;padding:1px 8px;border-radius:6px}
 .seats{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}.seat{width:92px;text-align:center;font-size:12px}.seat .face{width:60px;height:60px;border-radius:50%;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;font-size:30px;background:radial-gradient(circle at 35% 30%,#fff6e0,#d9c29a);border:3px solid #4a90e2}.seat .face.empty{background:none;border:3px dashed var(--bd);color:var(--mut);font-size:26px}.seat b{display:block;font-family:'Playfair Display',Georgia,serif}.seat small{color:var(--mut)}
+.fly{position:fixed;width:44px;height:62px;border-radius:6px;z-index:90;pointer-events:none;background:repeating-linear-gradient(45deg,#6b2d2d 0 6px,#833c3c 6px 12px);border:2px solid #ecd9a6;box-shadow:0 4px 10px #0008;transition:transform .7s cubic-bezier(.25,.8,.25,1),opacity .3s ease .45s}.fly.pl{background:var(--pan);border-color:var(--gold)}
+@keyframes flipk{0%{transform:rotateY(90deg) scale(1.35)}100%{transform:rotateY(0) scale(1)}}.tc.flip{animation:flipk .6s ease-out}
+@keyframes popk{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}.fr .c.pop{animation:popk .45s ease-out}
+#toast{position:fixed;left:50%;top:84px;transform:translate(-50%,-30px) scale(.9);opacity:0;pointer-events:none;z-index:100;background:linear-gradient(#f4c542,#d8a31a);color:#2b2118;font:800 22px 'Playfair Display',Georgia,serif;padding:12px 26px;border-radius:14px;box-shadow:0 8px 24px #0008;transition:all .35s cubic-bezier(.2,1.4,.4,1);text-align:center}#toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+#dock.myturn{box-shadow:0 -4px 18px var(--gold)}
 </style></head><body>
 <div id="top"><div class="row" id="setup"><h1>🔮 Salem 1692</h1><span style="flex:1"></span><select id="n"></select><button onclick="start()">▶ Ván mới</button><button id="cancelBtn" onclick="cancelGame()" style="display:none">✖ Hủy ván</button><span id="tm" class="tm"></span></div><div id="msg">Chọn số người rồi bấm Ván mới (bạn đấu với bot).</div><div id="st"></div></div>
+<div id="toast"></div>
 <div id="lobby" class="lb" style="display:none"></div>
 <details id="mp"><summary>👥 Chơi nhiều người (phòng chơi trực tuyến)</summary><div id="mpb"><div class="row"><input id="nick" placeholder="Tên của bạn" maxlength="12" value="Bạn" style="width:130px"><button onclick="mpHost()">➕ Tạo phòng</button><input id="code" placeholder="Mã phòng" maxlength="8" style="width:110px"><button onclick="mpJoin()">🚪 Vào phòng</button></div><div id="mpst" class="mut" style="margin-top:6px">Tạo phòng rồi gửi mã cho bạn bè. Chỉ cần gửi cho bạn bè link trang web này cùng mã phòng. Chỗ trống do bot chơi.</div></div></details>
 <details id="cfg"><summary>⚙ Cài đặt bộ bài &amp; ván chơi (áp dụng từ ván mới)</summary><div id="cfgbody"></div></details>
@@ -74,8 +80,8 @@ details{background:var(--pan);border:1px solid var(--bd);border-radius:8px;paddi
 <p><b>Thắng:</b> Dân thắng khi lộ hết lá Witch. Phù thủy thắng khi mọi người còn sống đều là (hoặc từng là) phù thủy. <b>Loại:</b> đủ 7 điểm tố cáo → người đánh lá cuối chọn lật 1 Tryal; lật trúng Witch, lộ hết Tryal, hoặc bị giết ban đêm là bị loại. Lượt: hoặc rút 2 lá, hoặc chơi bao nhiêu lá tùy ý (khi đó không rút). Mỗi người có 30 giây cho mỗi lượt hoặc mỗi lựa chọn; hết giờ sẽ tự rút 2 lá / kết thúc lượt / chọn ngẫu nhiên.</p>
 <p><b>Bình minh:</b> phù thủy bí mật đặt Black Cat lên 1 người (có thể là chính họ), người đó đi trước. <b>Luật Salem:</b> không được chơi bài lên chính mình; lá xanh lá dùng xong bỏ, lá xanh dương giữ trước mặt tới khi người đó chết hoặc bị Curse/Scapegoat; lá đỏ giữ tới đủ 7 điểm (dư điểm bị bỏ). <b>Ban đêm:</b> ai cũng có thể Thú tội (lật 1 Tryal) để thoát nhát giết; Asylum cũng cứu; Constable không được cứu chính mình; phù thủy được chọn bất kỳ ai kể cả đồng đội; người chết phải khai đã từng là phù thủy hay chưa. Chỉ còn 2 người: mọi lá xanh dương bị bỏ.</p>
 <p><b>Lá Tryal:</b> Witch (phù thủy, giữ danh phù thủy mãi mãi kể cả mất lá), Not a Witch, Constable (đêm được cứu 1 người).</p>
-<p><span style="color:var(--red)">■ Đỏ</span> Tố cáo 1 điểm, Tố cáo 3 điểm, Tố cáo 7 điểm. <span style="color:var(--grn)">■ Xanh lá</span> Alibi −3 điểm, Scapegoat chuyển tất cả lá bài trước mặt 1 người (điểm tố cáo, lá xanh dương, Black Cat, Stocks) sang người khác, Robbery lấy 1 lá từ tay người này đưa cho người khác, Stocks làm người đó mất lượt kế tiếp, Đốt hủy toàn bộ bài trên tay 1 người, Curse hủy mọi lá xanh dương trước mặt 1 người. <span style="color:var(--blu)">■ Xanh dương</span> (nằm trước mặt người chơi): Asylum không bị phù thủy giết ban đêm, Piety không thể bị tố cáo (cả hai giữ tới khi bị hủy), Matchmaker ghép đôi 2 người: 1 người chết thì người kia cũng chết.</p>
-<p><b>Lá đen:</b> 🐈‍⬛ Black Cat (lá xanh dương: đặt lúc Bình minh; nếu bị bỏ có thể bị rút lại và đặt lên người khác; khi Conspiracy, người rút lật 1 Tryal của chủ mèo). 🕸 Conspiracy: người rút phải chơi ít nhất 1 lá bài; chủ Black Cat bị lật thêm 1 Tryal; sau đó mỗi người bốc 1 Tryal úp từ người bên TRÁI (người kế tiếp theo chiều kim đồng hồ). 🌙 Night: mọi người phải bỏ hết bài trên tay (thu về chồng bài), sau Đêm mỗi người còn sống được phát 3 lá mới; phù thủy chọn nạn nhân, Constable cứu 1 người.</p></details>
+<p><span style="color:var(--red)">■ Đỏ</span> Tố cáo 1 điểm, Tố cáo 3 điểm, Tố cáo 7 điểm. <span style="color:var(--grn)">■ Xanh lá</span> Alibi −3 điểm, Scapegoat chuyển tất cả lá bài trước mặt 1 người (điểm tố cáo, lá xanh dương, Black Cat, Stocks) sang người khác, Robbery cướp toàn bộ bài trên tay người này đưa cho người khác, Stocks làm người đó mất lượt kế tiếp, Đốt hủy toàn bộ bài trên tay 1 người, Curse hủy mọi lá xanh dương trước mặt 1 người. <span style="color:var(--blu)">■ Xanh dương</span> (nằm trước mặt người chơi): Asylum không bị phù thủy giết ban đêm, Piety không thể bị tố cáo (cả hai giữ tới khi bị hủy), Matchmaker (chỉ có 2 lá): mỗi lá đặt trước mặt 1 người, chưa có gì xảy ra cho tới khi lá thứ hai nằm trước mặt một người khác; khi đó hai người bị ghép đôi, 1 người chết thì người kia chết theo (nếu cả hai lá rơi vào cùng một người thì bị bỏ).</p>
+<p><b>Lá đen:</b> 🐈‍⬛ Black Cat (một lá xanh dương như các lá khác, nằm trước mặt chủ mèo: đặt lúc Bình minh; nếu bị bỏ có thể bị rút lại và đặt lên người khác; khi Conspiracy, người rút lật 1 Tryal của chủ mèo). 🕸 Conspiracy: người rút phải chơi ít nhất 1 lá bài; chủ Black Cat bị lật thêm 1 Tryal; sau đó mỗi người bốc 1 Tryal úp từ người bên TRÁI (người kế tiếp theo chiều kim đồng hồ). 🌙 Night: mọi người phải bỏ hết bài trên tay (thu về chồng bài), sau Đêm mỗi người còn sống được phát 3 lá mới; phù thủy chọn nạn nhân, Constable cứu 1 người.</p></details>
 <script>
 const $=s=>document.querySelector(s),sleep=ms=>{const g=GEN;return new Promise(r=>setTimeout(()=>{if(g===GEN)r()},ms))},pick=a=>a[Math.random()*a.length|0];
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -83,11 +89,11 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const safe=x=>String(x).replace(/<(?!\/?b>|\/div>|div class="big">)/g,'&lt;');
 const D={acc:['Tố cáo 1','r',1,'+1 điểm tố cáo'],wit:['Tố cáo 3','r',3,'+3 điểm tố cáo'],conv:['Tố cáo 7','r',7,'+7 điểm tố cáo (đủ lật Tryal ngay)'],piety:['Piety','b',0,'Không thể bị tố cáo (giữ tới khi bị hủy)'],stocks:['Stocks','g',0,'Người này mất lượt kế tiếp'],curse:['Curse','g',0,'Hủy các lá xanh dương trước mặt 1 người'],arson:['Đốt','g',0,'Người này hủy toàn bộ bài trên tay'],
 alibi:['Alibi','g',0,'−3 điểm của 1 người'],asylum:['Asylum','b',0,'Người này không bị phù thủy giết ban đêm (giữ tới khi bị hủy)'],scape:['Scapegoat','g',0,'Chuyển tất cả lá bài trước mặt A sang B'],
-rob:['Robbery','g',0,'Lấy 1 lá từ tay A đưa cho B'],match:['Matchmaker','b',0,'Ghép đôi 2 người: 1 người chết thì người kia cũng chết']};
+rob:['Robbery','g',0,'Lấy toàn bộ bài trên tay A đưa cho B'],match:['Matchmaker','b',0,'Đặt trước mặt 1 người. Khi lá thứ 2 nằm trước mặt người khác, hai người bị ghép đôi: 1 người chết thì người kia chết theo']};
 const CNT={acc:35,wit:3,conv:1,alibi:3,asylum:2,piety:2,match:2,scape:2,rob:1,stocks:2,curse:2,arson:1};
 const DEF={...CNT},SET={w:0,tp:0};
 const IC={acc:'①',wit:'③',conv:'⑦',alibi:'🕊',asylum:'⛪',piety:'🙏',match:'💞',scape:'🐐',rob:'🦹',stocks:'⛓',curse:'🔮',arson:'🔥'},TI={W:'🕷',N:'✔',C:'⚖'};
-D.cat=['Black Cat','k',0,'Lá đen đặt lúc Bình minh'];D.conspiracy=['Conspiracy','k',0,'Lá đen: bốc Tryal từ người bên trái'];D.night=['Night','k',0,'Lá đen: Đêm xuống'];IC.cat='🐈‍⬛';IC.conspiracy='🕸';IC.night='🌙';
+D.cat=['Black Cat','b',0,'Lá xanh dương: đặt lúc Bình minh'];D.conspiracy=['Conspiracy','k',0,'Lá đen: bốc Tryal từ người bên trái'];D.night=['Night','k',0,'Lá đen: Đêm xuống'];IC.cat='🐈‍⬛';IC.conspiracy='🕸';IC.night='🌙';
 function buildCfg(){
  const col={r:'var(--red)',g:'var(--grn)',b:'var(--blu)'};
  let h='<div class="cg">'+Object.keys(CNT).map(k=>`<label class="ci" style="border-color:${col[D[k][1]]}"><span>${IC[k]} ${D[k][0]}</span><input type="number" min="0" max="60" value="${CNT[k]}" onchange="setC('${k}',this.value)"></label>`).join('')+'</div>';
@@ -142,12 +148,14 @@ function checkWin(){
 function end(s){G.over=true;if(MODE=='host')setTimeout(lobbyUI,0);MSG=`<div class="big">${s}</div>`;$('#msg').innerHTML=MSG;log(s);render();return true}
 async function elim(p,why){
  p.alive=false;p.ty.forEach(x=>x.rev=true);G.discard.push(...p.hand);p.hand=[];p.acc=0;
- p.safe=p.piety=false;p.skip=0;if(G.cat===p.id){G.cat=null;G.discard.push('cat')}
+ if(p.safe)G.discard.push('asylum');if(p.piety)G.discard.push('piety');if(p.mm)G.discard.push('match');p.safe=p.piety=p.mm=false;p.skip=0;if(G.cat===p.id){G.cat=null;G.discard.push('cat')}
  log(`☠ <b>${p.name}</b> bị loại ${why||''} (${p.ever?'từng là Phù thủy':'chưa từng là Phù thủy'}). Tryal: ${p.ty.map(x=>x.t=='W'?'Witch':x.t=='C'?'Constable':'Not a Witch').join(', ')}`);
  const lk=G.links.filter(l=>l.includes(p));G.links=G.links.filter(l=>!l.includes(p));
  render();checkWin();
  for(const l of lk){const q=l[0]===p?l[1]:l[0];if(q.alive&&!G.over)await elim(q,'(chết theo người được ghép đôi 💞)')}
- if(!G.over&&alive().length<=2){G.P.forEach(x=>{x.safe=false;x.piety=false});G.links=[];if(G.cat!==null){G.cat=null;G.discard.push('cat')}}}
+ if(!G.over&&alive().length<=2)clearBlue()}
+function syncLinks(){const h=G.P.filter(x=>x.alive&&x.mm);G.links=h.length===2?[[h[0],h[1]]]:[]}
+function clearBlue(){G.P.forEach(x=>{if(x.safe)G.discard.push('asylum');if(x.piety)G.discard.push('piety');if(x.mm)G.discard.push('match');x.safe=x.piety=x.mm=false});G.links=[];if(G.cat!==null){G.cat=null;G.discard.push('cat')}}
 async function reveal(p,i){
  const x=p.ty[i];x.rev=true;log(`🃏 Lật Tryal của <b>${p.name}</b>: ${x.t=='W'?'WITCH!':x.t=='C'?'Constable':'Not a Witch'}`);
  if(x.t=='W')await elim(p,'(bị lật Witch)');
@@ -169,7 +177,7 @@ function setDL(ms,who){DL=Date.now()+ms;DLWHO=who}
 function restoreDL(){DL=TURN_DL;DLWHO=TURN_WHO}
 function setTurnDL(dl,who){TURN_DL=dl;TURN_WHO=who;DL=dl;DLWHO=who}
 function clearTurnDL(){TURN_DL=0;TURN_WHO=-1;DL=0;DLWHO=-1}
-function pTimer(res,fb){if(turnRes)return;setDL(TL,0);pend.to=setTimeout(()=>{if(pend&&pend.res===res){pend=null;restoreDL();render();res(fb())}},TL)}
+function pTimer(res,fb){if(turnRes)return;notifyTurn('👉 Đến lượt bạn lựa chọn!');setDL(TL,0);pend.to=setTimeout(()=>{if(pend&&pend.res===res){pend=null;restoreDL();render();res(fb())}},TL)}
 function pdone(){if(pend&&pend.to){clearTimeout(pend.to);restoreDL()}}
 function askP(p,m,ids,cancel){if(p.cid)return askRemote(p,{t:'p',m,ids:ids.map(x=>x.id),c:cancel?1:0}).then(v=>ids.find(x=>x.id===v)||null);return choosePlayer(m,ids,cancel)}
 function askConf(q){if(q.cid)return askRemote(q,{t:'c'}).then(v=>typeof v=='number'&&q.ty[v]&&!q.ty[v].rev?v:-1);return new Promise(res=>{pend={conf:q,res};pTimer(res,()=>-1);render()})}
@@ -202,7 +210,7 @@ async function forcePlay(p){
  if(!p.alive||!p.hand.some(k=>targets(p,k).length))return;
  log(`🕸 ${p.name} phải chơi ít nhất 1 lá bài!`);
  if(p.cid){G.forced=true;const ok=await remoteTurn(p,true);G.forced=false;if(!ok&&p.alive&&!G.over)await botForce(p)}
- else if(p.human){G.forced=true;say('🕸 Conspiracy! Bạn phải chơi ít nhất 1 lá bài (chọn lá rồi bấm Chơi).');setDL(TL,p.id);
+ else if(p.human){G.forced=true;notifyTurn('🕸 Bạn phải chơi ít nhất 1 lá!');say('🕸 Conspiracy! Bạn phải chơi ít nhất 1 lá bài (chọn lá rồi bấm Chơi).');setDL(TL,p.id);
   const to=setTimeout(()=>{if(pend&&pend.cancel)cancelP();const r=turnRes;if(r){turnRes=null;r('timeout')}},TL);
   const v=await new Promise(r=>{turnRes=r;render()});clearTimeout(to);turnRes=null;sel=null;G.forced=false;DL=0;render();
   if(v==='timeout'&&p.alive&&!G.over)await botForce(p)}
@@ -260,23 +268,26 @@ async function draw(p){
   const t=p.human?(await askP(p,'🐈‍⬛ Bạn rút Black Cat: chọn người nhận mèo',o))||pick(o):(p.ever?pick(o.filter(x=>!x.ever).concat(o)):pick(o));
   G.cat=t.id;log(`🐈‍⬛ Mèo đen đặt trước <b>${t.name}</b>: không thể nhận lá phòng thủ.`);return}
  p.hand.push(c);render()}
-const needT={acc:1,evi:1,wit:1,alibi:1,asylum:1,scape:2,rob:2,match:2,piety:1,stocks:1,curse:1,conv:1,arson:1};
+const needT={acc:1,evi:1,wit:1,alibi:1,asylum:1,scape:2,rob:2,match:1,piety:1,stocks:1,curse:1,conv:1,arson:1};
 async function play(p,i,ts){
- const k=p.hand.splice(i,1)[0];G.discard.push(k);const [a,b]=ts;
+ const k=p.hand.splice(i,1)[0];if(!['asylum','piety','match'].includes(k))G.discard.push(k);const [a,b]=ts;
  log(`${p.name} chơi <b>${D[k][0]}</b>${a?' → '+a.name:''}${b?' & '+b.name:''}`);
  if(D[k][1]=='r')await addAcc(a,D[k][2],p);
  else if(k=='alibi'){a.acc=Math.max(0,a.acc-3)}
- else if(k=='asylum'){a.safe=true}
- else if(k=='piety'){a.piety=true}
+ else if(k=='asylum'){if(a.safe)G.discard.push('asylum');a.safe=true}
+ else if(k=='piety'){if(a.piety)G.discard.push('piety');a.piety=true}
  else if(k=='stocks'){a.skip=(a.skip||0)+1}
  else if(k=='arson'){const n=a.hand.length;G.discard.push(...a.hand);a.hand=[];log('🔥 '+a.name+' bị đốt '+n+' lá bài trên tay!')}
- else if(k=='curse'){a.safe=false;a.piety=false;G.links=G.links.filter(l=>!l.includes(a));if(G.cat===a.id){G.cat=null;G.discard.push('cat')}log('🔮 Các lá xanh dương trước mặt '+a.name+' bị hủy.')}
+ else if(k=='curse'){if(a.safe)G.discard.push('asylum');if(a.piety)G.discard.push('piety');if(a.mm)G.discard.push('match');a.safe=false;a.piety=false;a.mm=false;syncLinks();if(G.cat===a.id){G.cat=null;G.discard.push('cat')}log('🔮 Các lá xanh dương trước mặt '+a.name+' bị hủy.')}
  else if(k=='scape'){const v=a.acc;a.acc=0;if(v>0)await addAcc(b,v,p);
-  if(b.alive){if(a.safe)b.safe=true;if(a.piety)b.piety=true;if(a.skip)b.skip=(b.skip||0)+a.skip;if(G.cat===a.id)G.cat=b.id;
-   G.links=G.links.map(l=>l.map(x=>x===a?b:x)).filter(l=>l[0]!==l[1]);a.safe=a.piety=false;a.skip=0;
+  if(b.alive){if(a.safe){if(b.safe)G.discard.push('asylum');b.safe=true}if(a.piety){if(b.piety)G.discard.push('piety');b.piety=true}if(a.mm){if(b.mm){G.discard.push('match','match');b.mm=false}else b.mm=true}if(a.skip)b.skip=(b.skip||0)+a.skip;if(G.cat===a.id)G.cat=b.id;
+   a.safe=a.piety=a.mm=false;a.skip=0;syncLinks();
    log('🐐 Mọi lá bài trước mặt '+a.name+' đã chuyển sang '+b.name+'.')}}
- else if(k=='rob'&&a.hand.length){const c=a.hand.splice(Math.random()*a.hand.length|0,1)[0];b.hand.push(c);log('🦹 1 lá bài từ tay '+a.name+' bị chuyển sang '+b.name+'.')}
- else if(k=='match'){G.links.push([a,b]);log('💞 '+a.name+' và '+b.name+' bị ghép đôi: 1 người chết thì người kia cũng chết.')}
+ else if(k=='rob'&&a.hand.length){const n=a.hand.length;b.hand.push(...a.hand);a.hand=[];log('🦹 Toàn bộ '+n+' lá bài trên tay '+a.name+' bị cướp và chuyển sang '+b.name+'!')}
+ else if(k=='match'){
+  if(a.mm){a.mm=false;G.discard.push('match','match');log('💞 Hai lá Matchmaker nằm cùng một người nên bị bỏ.')}
+  else{a.mm=true;const o2=G.P.find(x=>x!==a&&x.alive&&x.mm);log(o2?'💞 '+a.name+' và '+o2.name+' bị ghép đôi: 1 người chết thì người kia chết theo!':'💞 Matchmaker đặt trước mặt '+a.name+'. Chờ lá Matchmaker thứ hai.')}
+  syncLinks()}
  render();checkWin();return true}
 function targets(p,k){
  const o=alive().filter(x=>x!==p);
@@ -285,9 +296,9 @@ function targets(p,k){
  if(k=='rob')return o.length>=2?o.filter(x=>x.hand.length):[];
  if(k=='arson')return o.filter(x=>x.hand.length);
  if(k=='stocks')return o;
- if(k=='curse')return o.filter(x=>x.safe||x.piety||G.cat===x.id||G.links.some(l=>l.includes(x)));
- if(k=='scape')return o.length>=2?o.filter(x=>x.acc>0||x.safe||x.piety||x.skip||G.cat===x.id||G.links.some(l=>l.includes(x))):[];
- return o.length>=2?o:[]}
+ if(k=='curse')return o.filter(x=>x.safe||x.piety||G.cat===x.id||x.mm);
+ if(k=='scape')return o.length>=2?o.filter(x=>x.acc>0||x.safe||x.piety||x.skip||G.cat===x.id||x.mm):[];
+ return o}
 async function botAct(p){
  const o=alive().filter(x=>x!==p),isW=p.ever;
  const wt=x=>(x.acc+1)*(isW&&x.ever?0:1)*(x.ty.some(y=>y.rev&&y.t=='N')?.6:1);
@@ -307,7 +318,7 @@ async function botAct(p){
  i=p.hand.findIndex(c=>c=='rob'&&o.length>=2&&o.some(x=>x.hand.length));
  if(i>=0){const A=pick(o.filter(x=>x.hand.length));return play(p,i,[A,pick(o.filter(x=>x!==A))])}
  i=p.hand.findIndex(c=>c=='match');
- if(i>=0&&Math.random()<.5){const t=shuf(o);if(t.length>1)return play(p,i,[t[0],t[1]])}
+ if(i>=0&&Math.random()<.5&&o.length)return play(p,i,[pick(o)]);
  return false}
 async function botTurn(p){
  let n=0;
@@ -317,7 +328,7 @@ async function humanTurn(p){
  if(p.cid)return remoteTurn(p,false);
  G.played=false;sel=null;TURN_EXP=false;setTurnDL(Date.now()+TL,p.id);
  const to=setTimeout(()=>{TURN_EXP=true;if(pend&&pend.cancel)cancelP();if(turnRes)doEnd(G.played?'end':'draw')},TL);
- say('🎴 Lượt của bạn (30 giây): <b>rút 2 lá</b> HOẶC <b>chơi bao nhiêu lá tùy ý</b> (chọn lá rồi bấm Chơi, xong bấm Kết thúc lượt).');
+ notifyTurn('🎴 ĐẾN LƯỢT BẠN!');say('🎴 Lượt của bạn (30 giây): <b>rút 2 lá</b> HOẶC <b>chơi bao nhiêu lá tùy ý</b> (chọn lá rồi bấm Chơi, xong bấm Kết thúc lượt).');
  try{
   while(!G.over&&p.alive){
    const r=await new Promise(r=>{turnRes=r;render()});turnRes=null;sel=null;
@@ -343,10 +354,10 @@ async function doPlay(){
  const p=G.P[ME],k=p.hand[sel],ok=needT[k];let ts=[];
  const c=targets(p,k);
  if(!c.length){say('Không có mục tiêu hợp lệ cho lá này.');return}
- const a=await choosePlayer(({scape:'Scapegoat: chọn người có lá bài trước mặt (nguồn)',rob:'Robbery: chọn người bị lấy 1 lá bài',match:'Matchmaker: chọn người thứ nhất'})[k]||'Chọn mục tiêu cho '+D[k][0],c,true);
+ const a=await choosePlayer(({scape:'Scapegoat: chọn người có lá bài trước mặt (nguồn)',rob:'Robbery: chọn người bị cướp hết bài trên tay',match:'Matchmaker: chọn người nhận lá bài'})[k]||'Chọn mục tiêu cho '+D[k][0],c,true);
  if(!a)return;ts=[a];
  if(ok==2){const c2=alive().filter(x=>x.id!==a.id&&x.id!==p.id);
-  const b=await choosePlayer(({scape:'Chọn người nhận các lá bài',rob:'Robbery: chọn người nhận lá bài bị lấy'})[k]||'Chọn người thứ hai',c2,true);if(!b)return;ts.push(b)}
+  const b=await choosePlayer(({scape:'Chọn người nhận các lá bài',rob:'Robbery: chọn người nhận toàn bộ số bài bị cướp'})[k]||'Chọn người thứ hai',c2,true);if(!b)return;ts.push(b)}
  const r=turnRes;turnRes=null;const i=sel;sel=null;
  if(MODE=='client'){if(r)r({a:'play',i,ts:ts.map(t=>t.id)});return}
  await play(p,i,ts);G.played=true;if(r)r('again')}
@@ -360,23 +371,21 @@ const AV=['🧑','👩','👨','👵','👴','👧','👦','🧔','👱','👲',
 function redCards(n){const o=[];while(n>=3){o.push(3);n-=3}while(n>0){o.push(1);n--}return o}
 function render(){
  if(!G)return;const me=G.P[ME]||{hand:[],ty:[],ever:false,alive:false,id:-1},meW=me.ever&&me.alive,n=G.P.length;$('#table').style.setProperty('--sw',n>8?'112px':'136px');let LF=-1;for(let j=1;j<n&&ME>=0;j++){const q=G.P[(ME+j)%n];if(q.alive){LF=q.id;break}}
- const lv=n>8?0:n>5?1:2;$('#table').style.setProperty('--av',n>8?'44px':'54px');$('#table').style.setProperty('--tz',[.3,.38,.46][lv]);$('#table').style.setProperty('--fz',[.28,.34,.4][lv]);
+ const lv=n>8?0:n>5?1:2;$('#table').style.setProperty('--av',n>8?'44px':'54px');$('#table').style.setProperty('--tz',[.34,.44,.54][lv]);$('#table').style.setProperty('--fz',[.3,.38,.46][lv]);
  $('#ps').innerHTML=G.P.map(p=>{
   const pk=pend&&pend.ids&&pend.ids.some(x=>x.id===p.id),ang=(90+((p.id-Math.max(ME,0)+n)%n)*360/n)*Math.PI/180,c=Math.cos(ang),sn=Math.sin(ang),cur=G.P[G.turn]===p&&!G.over,
    lk=G.links.filter(l=>l.some(q=>q.id===p.id)).map(l=>l[0].id===p.id?l[1]:l[0]);
   const tp=pend&&pend.tryal&&pend.tryal.id===p.id?pend.un:null,cf=pend&&pend.conf&&pend.conf.id===p.id;
-  const tr=p.ty.map((x,i)=>tryalHTML(x,p,tp&&tp.includes(i)?`pt(${i})`:(cf&&!x.rev?`pc(${i})`:''))).join('');
+  const tr=p.ty.map((x,i)=>tryalHTML(x,p,tp&&tp.includes(i)?`pt(${i})`:(cf&&!x.rev?`pc(${i})`:''),i)).join('');
   const fr=redCards(p.acc).map(v=>frontCard(v==3?'wit':'acc')).join('')+(G.cat===p.id?frontCard('cat'):'')+(p.safe?frontCard('asylum'):'')+(p.piety?frontCard('piety'):'')
-   +lk.map(q=>frontCard('match','ghép đôi với '+q.name)).join('')+(p.skip?frontCard('stocks',p.skip>1?'mất '+p.skip+' lượt':'').repeat(Math.min(p.skip,3)):'');
+   +(p.mm?frontCard('match',lk.length?'ghép đôi với '+lk[0].name:'đang chờ lá Matchmaker thứ hai'):'')+(p.skip?frontCard('stocks',p.skip>1?'mất '+p.skip+' lượt':'').repeat(Math.min(p.skip,3)):'');
   return `<div class="pw" onclick="clickP(${p.id})">
-   <div class="av ${p.id===ME?'me':''} ${p.alive?'':'dead'} ${cur?'cur':''} ${pk?'pick':''} ${meW&&p.ever&&p.id!==ME?'wt':''}" style="left:${50+43*c}%;top:${50+43*sn}%" title="${p.name}: ${p.hand.length} lá trên tay${p.id===LF?' — bên trái bạn':''}">
+   <div data-p="${p.id}" class="av ${p.id===ME?'me':''} ${p.alive?'':'dead'} ${cur?'cur':''} ${pk?'pick':''} ${meW&&p.ever&&p.id!==ME?'wt':''}" style="left:${50+44*c}%;top:${50+41*sn}%" title="${p.name}: ${p.hand.length} lá trên tay${p.id===LF?' — bên trái bạn':''}">
     <div class="face">${p.alive?AV[p.id%AV.length]:'☠'}${meW&&p.ever&&p.id!==ME?'<span class="tg" title="Đồng đội phù thủy">🕷</span>':''}<span class="hc" title="Bài trên tay">${p.hand.length}</span></div>
     <span class="nm">${p.name}${p.id===ME?' ★':''}${p.id===LF?' ◀':''}</span></div>
-   <div class="fc ${pk?'pick':''}" style="left:${50+30*c}%;top:${50+30*sn}%"><div class="ty">${tr}</div><div class="fr">${fr}</div><small class="ac">⚖ ${p.acc}/7${cur?' · ▶ lượt':''}</small></div></div>`}).join('');
+   <div data-p="${p.id}" class="fc ${pk?'pick':''}" style="left:${50+31*c}%;top:${50+27*sn}%"><div class="ty">${tr}</div><div class="fr">${fr}</div><small class="ac">⚖ ${p.acc}/7${cur?' · ▶ lượt':''}</small></div></div>`}).join('');
  const top=G.discard[G.discard.length-1],ch=G.cat!==null?G.P[G.cat]:null,can=turnRes&&!G.played&&!pend&&!G.forced;
- $('#ctr').innerHTML=`<div><div class="pile back ${can?'can':''}" title="Bộ bài" onclick="pileClick()">${G.deck.length}</div><div class="pl">Bộ bài${can?' · bấm để rút 2':''}<br>🌙 Đêm sau ${Math.max(0,G.deck.length-1)} lá</div></div>
- <div><div class="cat ${ch?'on':''}" title="Black Cat">🐈‍⬛</div><div class="pl">Black Cat<br>${ch?'đang ở '+ch.name:(MODE=='client'?G.cd:G.discard.includes('cat'))?'trong chồng bỏ':'chưa đặt'}</div></div>
- <div><div class="pile disc">${top&&D[top]?`<span>${IC[top]}</span><small>${D[top][0]}</small>`:'—'}</div><div class="pl">Bỏ (${G.discard.length})</div></div>`;
+ $('#ctr').innerHTML=`<div><div class="pile back ${can?'can':''}" title="Bộ bài" onclick="pileClick()">${G.deck.length}</div><div class="pl">Bộ bài${can?' · bấm để rút 2':''}<br>🌙 Đêm sau ${Math.max(0,G.deck.length-1)} lá</div></div><div><div class="pile disc">${top&&D[top]?`<span>${IC[top]}</span><small>${D[top][0]}</small>`:'—'}</div><div class="pl">Bỏ (${G.discard.length})</div></div>`;
  let a='';
  if(pend&&pend.tryal){say(pend.take?`👉 Bấm trực tiếp vào <b>1 lá Tryal úp</b> của <b>${pend.tryal.name}</b> trên bàn để bốc.`:`👉 Bấm vào <b>1 lá Tryal</b> của <b>${pend.tryal.name}</b> trên bàn để lật.`)}
  else if(pend&&pend.conf){say('🙏 Đêm xuống: muốn <b>Thú tội</b>? Bấm vào 1 lá Tryal của bạn trên bàn để lật và thoát nhát giết đêm nay, hoặc bấm Không.');a='<button onclick="pc(-1)">Không thú tội</button>'}
@@ -384,24 +393,24 @@ function render(){
  else if(turnRes)a=(sel!==null?`<button onclick="doPlay()">▶ Chơi ${D[me.hand[sel]][0]}</button>`:'')+(G.forced?'':G.played?'<button onclick="doEnd(\'end\')">⏹ Kết thúc lượt</button>':'<button onclick="doEnd(\'draw\')">🃏 Rút 2 lá (hết lượt)</button>');
  $('#act').innerHTML=a;
  $('#st').innerHTML=`<span>🂠 Bộ bài ${G.deck.length}</span><span>🗑 Bỏ ${G.discard.length}</span><span>🌙 ${Math.max(0,G.deck.length-1)} lá tới Đêm</span><span>👥 Sống ${alive().length}/${G.P.length}</span><span>🕷 Witch chưa lật ${G.P.reduce((s,p)=>s+p.ty.filter(x=>x.t=='W'&&!x.rev).length,0)}</span>`;
- $('#hand').innerHTML=me.hand.map((k,i)=>`<div class="c ${D[k][1]} ${sel===i?'sel':''}" onclick="selC(${i})"><div class="ch"><span>${D[k][0]}</span></div><i>${IC[k]}</i><p>${D[k][3]}</p><small>${KIND[D[k][1]]}</small></div>`).join('');{const b=$('#cancelBtn');if(b)b.style.display=(G&&!G.over&&MODE!=='client')?'':'none'}if(MODE=='host')bc()}
-function tryalHTML(x,p,pk){
+ $('#hand').innerHTML=me.hand.map((k,i)=>`<div class="c ${D[k][1]} ${sel===i?'sel':''}" onclick="selC(${i})"><div class="ch"><span>${D[k][0]}</span></div><i>${IC[k]}</i><p>${D[k][3]}</p><small>${KIND[D[k][1]]}</small></div>`).join('');{const b=$('#cancelBtn');if(b)b.style.display=(G&&!G.over&&MODE!=='client')?'':'none'}animate();$('#dock').className=(turnRes&&!pend)?'myturn':'';if(MODE=='host')bc()}
+function tryalHTML(x,p,pk,i){
  const face=x.rev||p.id===ME,K={W:['Phù thủy','🕷','Witch'],C:['Constable','⚖','Constable'],N:['Dân làng','✔','Not a Witch']}[x.t]||['','?',''];
  const act=pk?` onclick="event.stopPropagation();${pk}"`:'';
- if(!face)return `<div class="tc back ${pk?'pk':''}"${act} title="Tryal úp"><i>?</i></div>`;
- return `<div class="tc ${x.t} ${x.rev?'rev':'own'} ${pk?'pk':''}"${act} title="${K[2]}${x.rev?' (đã lật)':' (chỉ bạn thấy)'}"><div class="ch">${K[0]}</div><i>${K[1]}</i><small>${K[2]}</small></div>`}
+ if(!face)return `<div class="tc back ${pk?'pk':''}" data-t="${p.id}-${i}"${act} title="Tryal úp"><i>?</i></div>`;
+ return `<div class="tc ${x.t} ${x.rev?'rev':'own'} ${pk?'pk':''}" data-t="${p.id}-${i}"${act} title="${K[2]}${x.rev?' (đã lật)':' (chỉ bạn thấy)'}"><div class="ch">${K[0]}</div><i>${K[1]}</i><small>${K[2]}</small></div>`}
 function frontCard(k,extra){const d=D[k];return `<div class="c ${d[1]}" title="${d[0]}: ${d[3]}${extra?' — '+extra:''}"><div class="ch"><span>${d[0]}</span></div><i>${IC[k]}</i><p>${d[3]}</p><small>${KIND[d[1]]}</small></div>`}
 const HK={acc:'a',wit:'w',conv:'v',alibi:'l',asylum:'s',piety:'p',match:'m',scape:'c',rob:'r',stocks:'k',curse:'u',arson:'n'},HKR=Object.fromEntries(Object.entries(HK).map(([a,b])=>[b,a]));
 function snap(){return{rc:CODE,g:G.id,tn:G.turn,dk:G.deck.length,dc:G.discard.length,cd:G.discard.includes('cat')?1:0,top:G.discard[G.discard.length-1]||'',cat:G.cat,
  lk:G.links.map(l=>[l[0].id,l[1].id]),ov:G.over?1:0,pl:G.played?1:0,fr:G.forced?1:0,ms:MSG,rm:DL?Math.max(0,Math.ceil((DL-Date.now())/1000)):-1,dw:DLWHO,
- P:G.P.map(p=>{const o={n:p.name,a:p.alive?1:0,ac:p.acc,sf:p.safe?1:0,pi:p.piety?1:0,sk:p.skip||0,ev:p.ever?1:0,hc:p.hand.length,t:p.ty.map(x=>x.t+(x.rev?'!':'')).join('')};if(p.human){o.hu=1;o.h=p.hand.map(k=>HK[k]||'').join('')}if(p.cid)o.c=p.cid;return o}),
+ P:G.P.map(p=>{const o={n:p.name,a:p.alive?1:0,ac:p.acc,sf:p.safe?1:0,pi:p.piety?1:0,mm:p.mm?1:0,sk:p.skip||0,ev:p.ever?1:0,hc:p.hand.length,t:p.ty.map(x=>x.t+(x.rev?'!':'')).join('')};if(p.human){o.hu=1;o.h=p.hand.map(k=>HK[k]||'').join('')}if(p.cid)o.c=p.cid;return o}),
  ask:CURASK?{id:CURASK.id,seat:CURASK.seat,req:CURASK.req}:null}}
 function bc(force){if(MODE!=='host'||!R||!G)return;const now=Date.now();
  if(force||now-bcT>350){bcT=now;if(bcQ){clearTimeout(bcQ);bcQ=null}R.emit('st',snap()).catch(()=>{if(!bcQ)bcQ=setTimeout(()=>{bcQ=null;bc(true)},500)})}
  else if(!bcQ)bcQ=setTimeout(()=>{bcQ=null;bc(true)},350)}
 function parseTy(t){const a=[];for(const c of t){if(c=='!')a[a.length-1].rev=true;else a.push({t:c,rev:false})}return a}
 function decode(s){
- const P=s.P.map((o,i)=>({id:i,name:esc(o.n),alive:!!o.a,acc:o.ac,safe:!!o.sf,piety:!!o.pi,skip:o.sk,ever:!!o.ev,human:!!o.hu,hand:o.hu?[...(o.h||'')].map(c=>HKR[c]).filter(Boolean):Array(o.hc).fill('?'),ty:parseTy(o.t)}));
+ const P=s.P.map((o,i)=>({id:i,name:esc(o.n),alive:!!o.a,acc:o.ac,safe:!!o.sf,piety:!!o.pi,mm:!!o.mm,skip:o.sk,ever:!!o.ev,human:!!o.hu,hand:o.hu?[...(o.h||'')].map(c=>HKR[c]).filter(Boolean):Array(o.hc).fill('?'),ty:parseTy(o.t)}));
  const disc=new Array(s.dc);if(s.dc)disc[s.dc-1]=s.top||undefined;
  G={P,deck:{length:s.dk},discard:disc,cd:!!s.cd,cat:s.cat,links:s.lk.map(l=>[P[l[0]],P[l[1]]]),turn:s.tn,over:!!s.ov,played:!!s.pl,forced:!!s.fr,id:s.g}}
 function sendAns(){if(ack&&R)R.presence({rc:CODE,ans:{id:ack.id,v:ack.v}}).catch(()=>{})}
@@ -410,10 +419,10 @@ function applyAsk(st){
  if(ack&&(!a||a.id!==ack.id))ack=null;
  if(!a){if(lastAsk){lastAsk=0;turnRes=null;if(pend&&pend.rem)pend=null}return}
  if(a.id===lastAsk)return;lastAsk=a.id;const r=a.req,ans=v=>{ack={id:a.id,v};sendAns()};
- if(r.t=='turn'){turnRes=v=>ans(typeof v=='string'?{a:v}:v);sel=null;say(r.f?'🕸 Conspiracy! Bạn phải chơi ít nhất 1 lá bài (chọn lá rồi bấm Chơi).':'🎴 Lượt của bạn: <b>rút 2 lá</b> HOẶC <b>chơi bao nhiêu lá tùy ý</b>.')}
- else if(r.t=='p'){pend={rem:1,ids:r.ids.map(i=>G.P[i]),m:r.m,cancel:r.c,res:q=>ans(q?q.id:null)}}
- else if(r.t=='y'){pend={rem:1,tryal:G.P[r.tg],un:r.un,take:r.take,res:i=>ans(i)}}
- else if(r.t=='c'){pend={rem:1,conf:G.P[ME],res:i=>ans(i)}}}
+ if(r.t=='turn'){turnRes=v=>ans(typeof v=='string'?{a:v}:v);sel=null;notifyTurn(r.f?'🕸 Bạn phải chơi ít nhất 1 lá!':'🎴 ĐẾN LƯỢT BẠN!');say(r.f?'🕸 Conspiracy! Bạn phải chơi ít nhất 1 lá bài (chọn lá rồi bấm Chơi).':'🎴 Lượt của bạn: <b>rút 2 lá</b> HOẶC <b>chơi bao nhiêu lá tùy ý</b>.')}
+ else if(r.t=='p'){notifyTurn('👉 Đến lượt bạn chọn một người!');pend={rem:1,ids:r.ids.map(i=>G.P[i]),m:r.m,cancel:r.c,res:q=>ans(q?q.id:null)}}
+ else if(r.t=='y'){notifyTurn('👉 Bấm vào một lá Tryal!');pend={rem:1,tryal:G.P[r.tg],un:r.un,take:r.take,res:i=>ans(i)}}
+ else if(r.t=='c'){notifyTurn('🙏 Bạn có muốn thú tội?');pend={rem:1,conf:G.P[ME],res:i=>ans(i)}}}
 function onState(s){
  if(MODE!=='client'||!s||!s.P||s.rc!==CODE)return;
  if(curGid!==s.g){curGid=s.g;lastAsk=0;turnRes=null;pend=null;sel=null;ack=null}
@@ -517,6 +526,28 @@ function cancelGame(){
  render();if(MODE=='host'){bc(true);lobbyUI()}}
 function updTm(){const e=$('#tm');if(!e)return;if(!G||G.over||!DL){e.textContent='';return}const t=Math.max(0,Math.ceil((DL-Date.now())/1000));e.textContent='⏱ '+t+'s'+(DLWHO>=0&&G.P[DLWHO]?' · '+G.P[DLWHO].name:'');e.className='tm'+(t<=8?' warn':'')}
 setInterval(updTm,500);
+let ANI=null;
+function fly(a,b,delay,cls){
+ if(!a||!b||!a.getBoundingClientRect||!b.getBoundingClientRect||typeof document.createElement!=='function')return;
+ const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect(),el=document.createElement('div');
+ el.className='fly '+(cls||'');el.style.left=(ra.left+ra.width/2-22)+'px';el.style.top=(ra.top+ra.height/2-31)+'px';document.body.appendChild(el);
+ setTimeout(()=>{el.style.transform='translate('+(rb.left+rb.width/2-ra.left-ra.width/2)+'px,'+(rb.top+rb.height/2-ra.top-ra.height/2)+'px) scale(.75) rotate('+(Math.random()*50-25)+'deg)';el.style.opacity='0'},delay+30);
+ setTimeout(()=>{if(el.remove)el.remove()},delay+900)}
+function animate(){
+ if(!G||!G.P||typeof document.createElement!=='function')return;
+ const cur={g:G.id,dk:G.deck.length,P:G.P.map(p=>({hc:p.hand.length,sig:[p.acc,p.safe?1:0,p.piety?1:0,p.mm?1:0,p.skip||0,G.cat===p.id?1:0].join(),rev:p.ty.map(x=>x.rev?1:0).join('')}))};
+ const pr=ANI;ANI=cur;if(!pr||pr.g!==cur.g||pr.P.length!==cur.P.length)return;
+ const q=sel=>document.querySelector(sel),deck=q('#ctr .pile.back'),disc=q('#ctr .pile.disc');
+ let dn=Math.max(0,pr.dk-cur.dk),di=0;const lost=[],fronts=[];
+ cur.P.forEach((c,i)=>{const o=pr.P[i],av=q('.av[data-p="'+i+'"] .face');
+  if(c.hc>o.hc&&dn>0){const k=Math.min(c.hc-o.hc,dn,3);for(let j=0;j<k;j++)fly(deck,av,Math.min(di++*110,1300),'');dn-=k}
+  if(c.hc<o.hc)lost.push(i);
+  if(c.sig!==o.sig){fronts.push(i);const fc=q('.fc[data-p="'+i+'"]');if(fc&&fc.querySelectorAll)fc.querySelectorAll('.fr .c').forEach(e=>e.classList.add('pop'))}
+  if(c.rev!==o.rev){for(let t=0;t<c.rev.length;t++){if(c.rev[t]==='1'&&o.rev[t]!=='1'){const e=q('[data-t="'+i+'-'+t+'"]');if(e&&e.classList)e.classList.add('flip')}}}});
+ lost.forEach((i,j)=>{const av=q('.av[data-p="'+i+'"] .face'),t=fronts.find(f=>f!==i),to=t!==undefined?q('.fc[data-p="'+t+'"]'):disc;fly(av,to,Math.min(j*100,900),'pl')})}
+function beep(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=window.__ac||(window.__ac=new A());[880,1175].forEach((f,k)=>setTimeout(()=>{try{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.17)}catch(e){}},k*190))}catch(e){}}
+function notifyTurn(txt){const t=$('#toast');if(t){t.textContent=txt;t.className='show';clearTimeout(window.__tt);window.__tt=setTimeout(()=>{t.className=''},2300)}beep();try{if(navigator.vibrate)navigator.vibrate(120)}catch(e){}try{if(document.hidden)document.title='🔔 Đến lượt bạn! · Salem 1692'}catch(e){}}
+try{document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title='Salem 1692'})}catch(e){}
 function pileClick(){if(turnRes&&!G.played&&!pend&&!G.forced)doEnd('draw')}
 function selC(i){if(turnRes&&!pend){sel=i;render()}}
 function pt(i){const r=pend.res;pdone();pend=null;render();r(i)}
