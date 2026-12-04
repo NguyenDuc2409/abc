@@ -15,6 +15,10 @@ Dùng **Deploy** của Replit. Máy chủ lưu phòng trong bộ nhớ nên ph�
 - Lệnh chạy: `npm start`.
 Nếu không deploy, trang chỉ hoạt động khi Repl đang chạy.
 
+## Ban đêm (bản Replit)
+- Các phù thủy là người chơi thật có 30 giây để cùng thống nhất nạn nhân: ai bấm vào avatar nào thì dấu ✖ lớn hiện trên avatar đó cho mọi phù thủy; phù thủy khác bấm lại vào người có dấu ✖ (hoặc nút Đồng ý) để chọn theo, hoặc bấm người khác để đổi. Tất cả đồng ý là sang bước tiếp ngay; hết giờ thì lấy người đang có dấu ✖.
+- Trời sáng: công bố người được Constable bảo vệ → mọi người cùng thú tội (30 giây) → công bố người bị giết. Người được bảo vệ không chết.
+
 ## Lưu ý
 - Chủ phòng là người giữ ván đấu trong trình duyệt của họ: chủ phòng tải lại trang hoặc thoát thì ván dừng. Người chơi khác tải lại trang thì tự vào lại đúng chỗ.
 - Mọi người ngồi quanh bàn, 30 giây mỗi lượt, chỗ trống do bot chơi.
